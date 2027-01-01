@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <Container version="2">
-  <Name>shelf</Name>
+  <Name>comic-pile</Name>
   <Repository>ghcr.io/iron-jay/comicshelf:latest</Repository>
   <Registry>https://github.com/iron-jay/comicshelf/pkgs/container/comicshelf</Registry>
   <Network>bridge</Network>
@@ -12,7 +12,7 @@
   <ExtraParams>--user 99:100</ExtraParams>
   <Config Name="Web port" Target="8080" Default="8080" Mode="tcp" Description="Web interface" Type="Port" Display="always" Required="true">8080</Config>
   <Config Name="Comics" Target="/comics" Default="/mnt/user/Comics" Mode="ro" Description="Your comics library (read-only)" Type="Path" Display="always" Required="true">/mnt/user/Comics</Config>
-  <Config Name="Data" Target="/cache" Default="/mnt/user/appdata/shelf" Mode="rw" Description="Reading progress and CBR page cache" Type="Path" Display="always" Required="true">/mnt/user/appdata/shelf</Config>
-  <Config Name="Site title" Target="SHELF_TITLE" Default="Comics" Description="Shown in the header and browser tab" Type="Variable" Display="always" Required="false">Comics</Config>
-  <Config Name="Cached CBRs" Target="SHELF_CACHE_BOOKS" Default="20" Description="How many extracted CBR books to keep on disk" Type="Variable" Display="advanced" Required="false">20</Config>
+  <Config Name="Data" Target="/cache" Default="/mnt/user/appdata/comic-pile" Mode="rw" Description="Reading progress and CBR page cache" Type="Path" Display="always" Required="true">/mnt/user/appdata/comic-pile</Config>
+  <Config Name="Site title" Target="COMIC_PILE_TITLE" Default="Comics" Description="Shown in the header and browser tab" Type="Variable" Display="always" Required="false">Comics</Config>
+  <Config Name="Cached CBRs" Target="COMIC_PILE_CACHE_BOOKS" Default="20" Description="How many extracted CBR books to keep on disk" Type="Variable" Display="advanced" Required="false">20</Config>
 </Container>

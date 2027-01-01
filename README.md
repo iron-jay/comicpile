@@ -1,4 +1,4 @@
-# Shelf
+# Comic Pile
 
 A comic reader that is just your folders. Point it at a directory and the website mirrors it:
 every folder is a page, every `.cbz` / `.cbr` / `.pdf` is a book. Nothing else.
@@ -17,26 +17,28 @@ every folder is a page, every `.cbz` / `.cbr` / `.pdf` is a book. Nothing else.
 ## Run
 
 ```sh
-go build -o shelf .
-./shelf -dir /mnt/comics -addr :8080 -title "Comics"
+go build -o comic-pile .
+./comic-pile -dir /mnt/comics -addr :8080 -title "Comics"
 ```
 
 | Flag | Env | Default | |
 |---|---|---|---|
-| `-dir` | `SHELF_DIR` | `./comics` | library root |
-| `-addr` | `SHELF_ADDR` | `:8080` | listen address |
-| `-title` | `SHELF_TITLE` | `Shelf` | site title |
-| `-cache` | `SHELF_CACHE` | `$TMPDIR/shelf-cache` | where CBR pages are extracted |
-| `-cache-books` | `SHELF_CACHE_BOOKS` | `20` | extracted CBRs kept before the oldest is removed |
-| `-state` | `SHELF_STATE` | systemd `StateDirectory`, else the cache folder | where `progress.json` is kept |
+| `-dir` | `COMIC_PILE_DIR` | `./comics` | library root |
+| `-addr` | `COMIC_PILE_ADDR` | `:8080` | listen address |
+| `-title` | `COMIC_PILE_TITLE` | `Comic Pile` | site title |
+| `-cache` | `COMIC_PILE_CACHE` | `$TMPDIR/comic-pile-cache` | where CBR pages are extracted |
+| `-cache-books` | `COMIC_PILE_CACHE_BOOKS` | `20` | extracted CBRs kept before the oldest is removed |
+| `-state` | `COMIC_PILE_STATE` | systemd `StateDirectory`, else the cache folder | where `progress.json` is kept |
+
+Comic Pile used to be called Shelf. The old `SHELF_*` variables still work when the new one is not set.
 
 ### Docker
 
 ```sh
-docker build -t shelf .
-docker run -d --name shelf -p 8080:8080 -v /mnt/comics:/comics:ro shelf
+docker build -t comic-pile .
+docker run -d --name comic-pile -p 8080:8080 -v /mnt/comics:/comics:ro comic-pile
 # keep progress (and the CBR cache) across container rebuilds:
-#   -v shelf-data:/cache
+#   -v comic-pile-data:/cache
 ```
 
 ### Unraid
@@ -47,40 +49,40 @@ The package is public, so Unraid can pull it without logging in.
 In the Unraid terminal, create the data folder and add the template:
 
 ```sh
-mkdir -p /mnt/user/appdata/shelf
-chown 99:100 /mnt/user/appdata/shelf
-wget -O /boot/config/plugins/dockerMan/templates-user/my-shelf.xml \
-  https://raw.githubusercontent.com/iron-jay/comicshelf/main/unraid/shelf.xml
+mkdir -p /mnt/user/appdata/comic-pile
+chown 99:100 /mnt/user/appdata/comic-pile
+wget -O /boot/config/plugins/dockerMan/templates-user/my-comic-pile.xml \
+  https://raw.githubusercontent.com/iron-jay/comicshelf/main/unraid/comic-pile.xml
 ```
 
-Then go to **Docker > Add Container**, pick **shelf** under the user templates, set the Comics path to
+Then go to **Docker > Add Container**, pick **comic-pile** under the user templates, set the Comics path to
 your share, and apply. The container runs as Unraid's `nobody:users` (99:100), so that user needs read
 access to the comics and write access to the data folder.
 
 Without the template:
 
 ```sh
-docker run -d --name shelf --restart unless-stopped --user 99:100 -p 8080:8080 \
-  -e SHELF_TITLE=Comics \
-  -v /mnt/user/Comics:/comics:ro -v /mnt/user/appdata/shelf:/cache \
+docker run -d --name comic-pile --restart unless-stopped --user 99:100 -p 8080:8080 \
+  -e COMIC_PILE_TITLE=Comics \
+  -v /mnt/user/Comics:/comics:ro -v /mnt/user/appdata/comic-pile:/cache \
   ghcr.io/iron-jay/comicshelf:latest
 ```
 
 ### systemd (bare LXC)
 
 ```ini
-# /etc/systemd/system/shelf.service
+# /etc/systemd/system/comic-pile.service
 [Unit]
-Description=Shelf comic reader
+Description=Comic Pile comic reader
 After=network.target
 
 [Service]
-ExecStart=/usr/local/bin/shelf -dir /mnt/comics -addr :8080
+ExecStart=/usr/local/bin/comic-pile -dir /mnt/comics -addr :8080
 DynamicUser=yes
 ReadOnlyPaths=/mnt/comics
-CacheDirectory=shelf
-StateDirectory=shelf
-Environment=SHELF_CACHE=/var/cache/shelf
+CacheDirectory=comic-pile
+StateDirectory=comic-pile
+Environment=COMIC_PILE_CACHE=/var/cache/comic-pile
 Restart=on-failure
 
 [Install]
@@ -104,7 +106,7 @@ time that browser visits.
 
 ## Notes
 
-- Shelf only ever reads. Mount the library read-only.
+- Comic Pile only ever reads. Mount the library read-only.
 - Access is confined to the folder through Go's `os.Root`. A symlink that points *outside* the
   library won't be followed, so use bind mounts instead.
 - Folder covers come from the first CBZ/CBR found within three levels. PDF covers are drawn

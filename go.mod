@@ -1,4 +1,4 @@
-module shelf
+module comic-pile
 
 go 1.24.7
 

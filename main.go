@@ -1,4 +1,4 @@
-// shelf: a tiny comic reader. Point it at a folder; the website is that folder.
+// Comic Pile: a tiny comic reader. Point it at a folder; the website is that folder.
 // No accounts, no database, no metadata. CBZ, CBR and PDF.
 package main
 
@@ -39,12 +39,12 @@ var (
 )
 
 func main() {
-	dir := flag.String("dir", envOr("SHELF_DIR", "./comics"), "comics root folder")
-	addr := flag.String("addr", envOr("SHELF_ADDR", ":8080"), "listen address")
-	flag.StringVar(&title, "title", envOr("SHELF_TITLE", "Shelf"), "site title")
-	cache := flag.String("cache", envOr("SHELF_CACHE", filepath.Join(os.TempDir(), "shelf-cache")), "cache folder for extracted CBR pages")
-	books := flag.Int("cache-books", envInt("SHELF_CACHE_BOOKS", 20), "how many extracted CBRs to keep on disk")
-	state := flag.String("state", envOr("SHELF_STATE", defaultStateDir()), "folder for reading progress (default: systemd StateDirectory, else the cache folder)")
+	dir := flag.String("dir", envOr("DIR", "./comics"), "comics root folder")
+	addr := flag.String("addr", envOr("ADDR", ":8080"), "listen address")
+	flag.StringVar(&title, "title", envOr("TITLE", "Comic Pile"), "site title")
+	cache := flag.String("cache", envOr("CACHE", filepath.Join(os.TempDir(), "comic-pile-cache")), "cache folder for extracted CBR pages")
+	books := flag.Int("cache-books", envInt("CACHE_BOOKS", 20), "how many extracted CBRs to keep on disk")
+	state := flag.String("state", envOr("STATE", defaultStateDir()), "folder for reading progress (default: systemd StateDirectory, else the cache folder)")
 	flag.Parse()
 	initCache(*cache, max(*books, 1))
 	if *state == "" {
@@ -78,7 +78,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	go func() {
-		log.Printf("shelf serving %s on %s", *dir, *addr)
+		log.Printf("comic-pile serving %s on %s", *dir, *addr)
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Fatal(err)
 		}
@@ -97,15 +97,23 @@ func defaultStateDir() string {
 	return strings.Split(os.Getenv("STATE_DIRECTORY"), ":")[0]
 }
 
+// env reads COMIC_PILE_<k>, falling back to the SHELF_<k> name used before the rename.
+func env(k string) string {
+	if v := os.Getenv("COMIC_PILE_" + k); v != "" {
+		return v
+	}
+	return os.Getenv("SHELF_" + k)
+}
+
 func envInt(k string, def int) int {
-	if n, err := strconv.Atoi(os.Getenv(k)); err == nil {
+	if n, err := strconv.Atoi(env(k)); err == nil {
 		return n
 	}
 	return def
 }
 
 func envOr(k, def string) string {
-	if v := os.Getenv(k); v != "" {
+	if v := env(k); v != "" {
 		return v
 	}
 	return def

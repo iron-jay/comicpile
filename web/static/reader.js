@@ -47,7 +47,7 @@ function leave() {
 document.querySelector('.top a.btn').addEventListener('click', (e) => { e.preventDefault(); leave(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushProgress(); });
 
-let fit = store.get('shelf:fit', 'height');
+let fit = store.get('comic-pile:fit', store.get('shelf:fit', 'height')); // shelf: the app's old name
 let total = 0;
 let current = 0;
 let source;
@@ -162,7 +162,7 @@ document.getElementById('prev').onclick = () => step(-1);
 document.getElementById('next').onclick = () => step(1);
 document.getElementById('fit').onclick = () => {
   fit = fit === 'height' ? 'width' : 'height';
-  store.set('shelf:fit', fit);
+  store.set('comic-pile:fit', fit);
   applyFit();
   go(current); // PDFs re-render at the new size
 };
