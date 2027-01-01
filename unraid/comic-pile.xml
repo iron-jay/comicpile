@@ -1,7 +1,8 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>comic-pile</Name>
-  <Repository>ironjay59/comic-pile:latest</Repository>
+  <!-- No tag: the Apps tab only links a Docker Hub result to this template when the names match exactly. -->
+  <Repository>ironjay59/comic-pile</Repository>
   <Registry>https://hub.docker.com/r/ironjay59/comic-pile</Registry>
   <Network>bridge</Network>
   <Shell>sh</Shell>
@@ -13,6 +14,7 @@
   <Category>MediaServer:Books</Category>
   <WebUI>http://[IP]:[PORT:8080]/</WebUI>
   <Icon>https://raw.githubusercontent.com/iron-jay/comicpile/main/unraid/icon.png</Icon>
+  <License>MIT</License>
   <ExtraSearchTerms>comics manga cbz cbr pdf reader</ExtraSearchTerms>
   <Config Name="WebUI" Target="8080" Default="8080" Mode="tcp" Description="Http webUI. Change this if another app already uses the port." Type="Port" Display="always" Required="true" Mask="false"/>
   <Config Name="Path: /comics" Target="/comics" Default="" Mode="ro" Description="Your comics go here. Choose the share or folder that holds them, e.g. /mnt/user/Comics. Comic Pile only reads from it." Type="Path" Display="always" Required="true" Mask="false"/>

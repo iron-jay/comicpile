@@ -3,6 +3,7 @@
 package main
 
 import (
+	"cmp"
 	"io/fs"
 	"log"
 	"os"
@@ -12,17 +13,18 @@ import (
 )
 
 // dropRoot lets the container start with a data folder owned by anyone. The image
-// starts as root with PUID/PGID set: hand the data folders to that user, then
+// starts as root: hand the data folders to that user, then
 // become that user for good. It does nothing when already running as a normal
-// user (docker --user) or when PUID isn't set (running outside Docker).
+// user (docker --user) or when running outside Docker without PUID set.
 func dropRoot(dirs ...string) {
-	if os.Geteuid() != 0 || os.Getenv("PUID") == "" {
+	puid, pgid := cmp.Or(os.Getenv("PUID"), containerUID), cmp.Or(os.Getenv("PGID"), containerGID)
+	if os.Geteuid() != 0 || puid == "" {
 		return
 	}
-	uid, err1 := strconv.Atoi(os.Getenv("PUID"))
-	gid, err2 := strconv.Atoi(os.Getenv("PGID"))
+	uid, err1 := strconv.Atoi(puid)
+	gid, err2 := strconv.Atoi(pgid)
 	if err1 != nil || err2 != nil || uid < 0 || gid < 0 {
-		log.Fatalf("PUID and PGID must be numbers, got %q and %q", os.Getenv("PUID"), os.Getenv("PGID"))
+		log.Fatalf("PUID and PGID must be numbers, got %q and %q", puid, pgid)
 	}
 	if uid == 0 {
 		return
