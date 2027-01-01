@@ -1,7 +1,8 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>comic-pile</Name>
-  <Repository>ironjay59/comic-pile:latest</Repository>
+  <!-- No tag: the Apps tab only links a Docker Hub result to this template when the names match exactly. -->
+  <Repository>ironjay59/comic-pile</Repository>
   <Registry>https://hub.docker.com/r/ironjay59/comic-pile</Registry>
   <Network>bridge</Network>
   <Shell>sh</Shell>

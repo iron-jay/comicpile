@@ -41,11 +41,13 @@ var (
 	libraryNotice string // shown on an empty front page when the configured library was missing
 )
 
-// The Docker build sets these to /comics and /cache. They aren't ENV lines in the
+// The Docker build sets these to /comics, /cache and 99:100. They aren't ENV lines in the
 // image because Unraid's Apps tab turns those into form fields that invite a host path.
 var (
 	containerDir   string
 	containerCache string
+	containerUID   string
+	containerGID   string
 )
 
 func main() {
