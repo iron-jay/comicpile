@@ -9,6 +9,7 @@ every folder is a page, every `.cbz` / `.cbr` / `.pdf` is a book. Nothing else.
 - Natural sort (`Issue 2` before `Issue 10`); hidden files, `__MACOSX` and other file types ignored
 - Reader: tap or click left/right thirds, swipe, arrow keys, fit-height/fit-width (`F`), page slider.
   The toolbars hide while you read; tap near the top or bottom edge (or point there with a mouse) to bring them back.
+- Going past the last page offers the next issue in the folder, or the way back to the list
 - Reading progress is saved on the server, so it follows you between devices. Covers show how far through you are.
   There are no accounts, so everyone using the site shares one position per book.
 - New and changed comics show up on refresh; there's nothing to rescan (folder covers catch up within a minute)

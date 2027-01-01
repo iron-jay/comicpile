@@ -80,3 +80,16 @@ h1 { font-size: 22px; font-weight: 650; margin: 18px 0 14px; letter-spacing: -.0
 .fit-height #stage canvas { max-width: 100vw; max-height: 100dvh; }
 .fit-width #stage img, .fit-width #stage canvas { width: min(100vw, 1100px); height: auto; }
 .msg { color: #8d8b85; margin: auto; padding: 40px; }
+
+/* end-of-book prompt */
+#finished { width: min(320px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; overflow: auto;
+  background: #1c1c20; color: #ecebe6; border: 1px solid #3a3a42; border-radius: 10px; }
+#finished::backdrop { background: rgba(0,0,0,.7); }
+.finished { display: flex; flex-direction: column; gap: 10px; padding: 20px; text-align: center; }
+.finished img { height: min(210px, 26dvh); aspect-ratio: 2 / 3; object-fit: cover; align-self: center; border-radius: var(--radius); }
+.finished p { margin: 0; overflow-wrap: anywhere; }
+.finished .label { color: #b8b6b0; font-size: 13px; }
+.finished .next-name { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+.finished .btn { height: 44px; font-size: 15px; color: #ecebe6; border-color: #3a3a42; }
+.finished .btn.primary { background: #f2b33d; border-color: #f2b33d; color: #1d1c1a; font-weight: 600; }
+.finished .btn:hover { border-color: #f2b33d; }
