@@ -93,6 +93,7 @@ func main() {
 	mux.HandleFunc("GET /cover/{p...}", handleCover)
 	mux.HandleFunc("GET /file/{p...}", handleFile)
 	mux.HandleFunc("PUT /api/progress/{p...}", handleProgressPut)
+	mux.HandleFunc("PUT /api/read/{p...}", handleReadPut)
 	static, _ := fs.Sub(webFS, "web/static")
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServerFS(static)))
 
@@ -410,6 +411,9 @@ func handleRead(w http.ResponseWriter, r *http.Request) {
 	start := -1 // -1: no saved progress on the server
 	if v, ok := getProgress(p); ok {
 		start = v.Page
+		if v.Read {
+			start = 0 // finished books restart
+		}
 	}
 	render(w, "read.html", map[string]any{
 		"Start": start,

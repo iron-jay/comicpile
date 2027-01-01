@@ -6,18 +6,21 @@ package main
 
 import (
 	"encoding/json"
+	"io/fs"
 	"log"
 	"mime"
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 )
 
 type progress struct {
-	Page    int   `json:"page"`  // zero-based
-	Total   int   `json:"total"` // page count when last read
+	Page    int   `json:"page"`           // zero-based
+	Total   int   `json:"total"`          // page count when last read, 0 if never opened
+	Read    bool  `json:"read,omitempty"` // marked as read by hand; cleared by reading it again
 	Updated int64 `json:"updated"`
 }
 
@@ -88,6 +91,9 @@ func getProgress(p string) (progress, bool) {
 // percent is how far through a book is, for the bar on its cover (0 = not started).
 func percent(p string) int {
 	v, ok := getProgress(p)
+	if v.Read {
+		return 100
+	}
 	if !ok || v.Total <= 0 {
 		return 0
 	}
@@ -125,4 +131,70 @@ func handleProgressPut(w http.ResponseWriter, r *http.Request) {
 	prog.dirty = true
 	prog.Unlock()
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// PUT /api/read/<book or folder>  {"read": true|false}
+// A folder covers every book inside it, subfolders included. Books are only marked,
+// never opened, so this stays quick for big folders. Replies with {"count": books}.
+func handleReadPut(w http.ResponseWriter, r *http.Request) {
+	p := clean(r.PathValue("p"))
+	if ct, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type")); ct != "application/json" { // see handleProgressPut
+		http.Error(w, "expected application/json", http.StatusUnsupportedMediaType)
+		return
+	}
+	var in struct{ Read *bool }
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&in); err != nil || in.Read == nil {
+		http.Error(w, "bad json", http.StatusBadRequest)
+		return
+	}
+	st, err := root.Stat(p)
+	if err != nil {
+		notFound(w, err)
+		return
+	}
+	books := []string{p}
+	if st.IsDir() {
+		if books, err = booksUnder(p); err != nil {
+			log.Printf("mark as read: %v", err)
+			http.Error(w, "could not read the whole folder", http.StatusInternalServerError)
+			return
+		}
+	} else if kind(p) == "" {
+		http.Error(w, "not a comic", http.StatusBadRequest)
+		return
+	}
+	now := time.Now().Unix()
+	prog.Lock()
+	for _, b := range books {
+		if *in.Read {
+			v := prog.m[b]
+			v.Read, v.Updated = true, now
+			prog.m[b] = v
+		} else {
+			delete(prog.m, b)
+		}
+		prog.dirty = true
+	}
+	prog.Unlock()
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]int{"count": len(books)})
+}
+
+// booksUnder lists every book in dir and its subfolders, skipping what browsing hides.
+func booksUnder(dir string) ([]string, error) {
+	var out []string
+	err := fs.WalkDir(root.FS(), dir, func(p string, e fs.DirEntry, err error) error {
+		switch {
+		case err != nil:
+			return err
+		case p != dir && strings.HasPrefix(e.Name(), "."):
+			if e.IsDir() {
+				return fs.SkipDir
+			}
+		case !e.IsDir() && kind(p) != "":
+			out = append(out, p)
+		}
+		return nil
+	})
+	return out, err
 }
