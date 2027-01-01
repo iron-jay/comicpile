@@ -39,7 +39,7 @@ func initCache(dir string, books int) {
 	cacheDir, cacheBooks = dir, books
 	for _, sub := range []string{"books", "covers"} {
 		if err := os.MkdirAll(filepath.Join(cacheDir, sub), 0o755); err != nil {
-			log.Fatalf("cache dir %s: %v", cacheDir, err)
+			log.Fatalf("data folder %s must be writable by user %d:%d: %v", cacheDir, os.Getuid(), os.Getgid(), err)
 		}
 	}
 	// Leftovers from an interrupted extraction.

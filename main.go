@@ -4,6 +4,7 @@ package main
 
 import (
 	"archive/zip"
+	"cmp"
 	"context"
 	"embed"
 	"encoding/json"
@@ -36,25 +37,46 @@ var (
 	root  *os.Root
 	tmpl  *template.Template
 	title string
+
+	libraryNotice string // shown on an empty front page when the configured library was missing
+)
+
+// The Docker build sets these to /comics and /cache. They aren't ENV lines in the
+// image because Unraid's Apps tab turns those into form fields that invite a host path.
+var (
+	containerDir   string
+	containerCache string
 )
 
 func main() {
-	dir := flag.String("dir", envOr("DIR", "./comics"), "comics root folder")
+	dir := flag.String("dir", envOr("DIR", cmp.Or(containerDir, "./comics")), "comics root folder")
 	addr := flag.String("addr", envOr("ADDR", ":8080"), "listen address")
 	flag.StringVar(&title, "title", envOr("TITLE", "Comic Pile"), "site title")
-	cache := flag.String("cache", envOr("CACHE", filepath.Join(os.TempDir(), "comic-pile-cache")), "cache folder for extracted CBR pages")
+	cache := flag.String("cache", envOr("CACHE", cmp.Or(containerCache, filepath.Join(os.TempDir(), "comic-pile-cache"))), "cache folder for extracted CBR pages")
 	books := flag.Int("cache-books", envInt("CACHE_BOOKS", 20), "how many extracted CBRs to keep on disk")
 	state := flag.String("state", envOr("STATE", defaultStateDir()), "folder for reading progress (default: systemd StateDirectory, else the cache folder)")
 	flag.Parse()
-	initCache(*cache, max(*books, 1))
 	if *state == "" {
 		*state = *cache
 	}
+	dropRoot(*cache, *state)
+	initCache(*cache, max(*books, 1))
 	initProgress(*state)
 
 	var err error
-	if root, err = os.OpenRoot(*dir); err != nil {
+	root, err = os.OpenRoot(*dir)
+	if errors.Is(err, fs.ErrNotExist) && containerDir != "" && *dir != containerDir {
+		libraryNotice = "COMIC_PILE_DIR is set to " + *dir + ", which doesn't exist inside the container. Map that folder to " +
+			containerDir + " instead, and remove COMIC_PILE_DIR."
+		log.Print(libraryNotice, " Using ", containerDir, " for now.")
+		*dir = containerDir
+		root, err = os.OpenRoot(*dir)
+	}
+	if err != nil {
 		log.Fatalf("open %s: %v", *dir, err)
+	}
+	if _, err := fs.ReadDir(root.FS(), "."); err != nil {
+		log.Printf("can't list %s as user %d:%d: %v", *dir, os.Getuid(), os.Getgid(), err)
 	}
 	tmpl = template.Must(template.New("").Funcs(template.FuncMap{
 		"esc": escPath,
@@ -275,6 +297,8 @@ func handleBrowse(w http.ResponseWriter, r *http.Request) {
 		"Dirs":   dirs,
 		"Books":  books,
 		"Empty":  len(dirs)+len(books) == 0,
+		"Root":   p == ".",
+		"Notice": libraryNotice,
 	})
 }
 
