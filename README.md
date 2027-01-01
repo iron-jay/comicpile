@@ -60,15 +60,15 @@ To build it yourself: `docker build -t comic-pile .`
 
 ### Unraid
 
-**With the template (every field filled in).** In the Unraid terminal:
+**With the template (labelled fields, ready to fill in).** In the Unraid terminal:
 
 ```sh
 wget -O /boot/config/plugins/dockerMan/templates-user/my-comic-pile.xml \
   https://raw.githubusercontent.com/iron-jay/comicpile/main/unraid/comic-pile.xml
 ```
 
-Then go to **Docker > Add Container**, pick **comic-pile** under the user templates, set the Comics path
-to your share, and apply.
+Then go to **Docker > Add Container**, pick **comic-pile** under the user templates, choose your
+comics share under **Path: /comics**, and apply.
 
 **From a Docker Hub search in the Apps tab.** Unraid builds the form from the image, so it knows the port
 and the two folders but not where yours are. Fill these in before you apply:
