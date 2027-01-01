@@ -45,6 +45,8 @@ docker run -d --name comic-pile -p 8080:8080 -v /mnt/comics:/comics:ro comic-pil
 
 Every push to `main` publishes `ghcr.io/iron-jay/comicshelf:latest` (see `.github/workflows/docker.yml`).
 The package is public, so Unraid can pull it without logging in.
+It also publishes to Docker Hub as `<username>/comic-pile` once the repository has a `DOCKERHUB_USERNAME`
+Actions variable and a `DOCKERHUB_TOKEN` Actions secret (a Docker Hub access token with Read & Write).
 
 In the Unraid terminal, create the data folder and add the template:
 
