@@ -46,15 +46,19 @@ func main() {
 	books := flag.Int("cache-books", envInt("CACHE_BOOKS", 20), "how many extracted CBRs to keep on disk")
 	state := flag.String("state", envOr("STATE", defaultStateDir()), "folder for reading progress (default: systemd StateDirectory, else the cache folder)")
 	flag.Parse()
-	initCache(*cache, max(*books, 1))
 	if *state == "" {
 		*state = *cache
 	}
+	dropRoot(*cache, *state)
+	initCache(*cache, max(*books, 1))
 	initProgress(*state)
 
 	var err error
 	if root, err = os.OpenRoot(*dir); err != nil {
 		log.Fatalf("open %s: %v", *dir, err)
+	}
+	if _, err := fs.ReadDir(root.FS(), "."); err != nil {
+		log.Printf("can't list %s as user %d:%d: %v", *dir, os.Getuid(), os.Getgid(), err)
 	}
 	tmpl = template.Must(template.New("").Funcs(template.FuncMap{
 		"esc": escPath,
@@ -275,6 +279,7 @@ func handleBrowse(w http.ResponseWriter, r *http.Request) {
 		"Dirs":   dirs,
 		"Books":  books,
 		"Empty":  len(dirs)+len(books) == 0,
+		"Root":   p == ".",
 	})
 }
 

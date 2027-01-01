@@ -34,41 +34,59 @@ Comic Pile used to be called Shelf. The old `SHELF_*` variables still work when 
 
 ### Docker
 
+The image is on Docker Hub as [`ironjay59/comic-pile`](https://hub.docker.com/r/ironjay59/comic-pile):
+
 ```sh
-docker build -t comic-pile .
-docker run -d --name comic-pile -p 8080:8080 -v /mnt/comics:/comics:ro comic-pile
-# keep progress (and the CBR cache) across container rebuilds:
-#   -v comic-pile-data:/cache
+docker run -d --name comic-pile --restart unless-stopped -p 8080:8080 \
+  -v /path/to/comics:/comics:ro \
+  -v comic-pile-data:/cache \
+  ironjay59/comic-pile:latest
 ```
+
+Then open `http://localhost:8080`.
+
+| In the container | What to map |
+|---|---|
+| `/comics` | your comics folder (read-only is fine) |
+| `/cache` | a data folder, which keeps reading progress and the CBR cache across updates |
+| port `8080` | the web page |
+| `PUID` / `PGID` | the user that reads your comics and owns the data folder, `99` / `100` by default |
+
+The container starts as root, gives the data folder to that user, and then runs as that user.
+Your comics must be readable by it. To skip the root step, use `docker run --user` with a data folder
+that user can already write to.
+
+To build it yourself: `docker build -t comic-pile .`
 
 ### Unraid
 
-Every push to `main` publishes `ghcr.io/iron-jay/comicpile:latest` (see `.github/workflows/docker.yml`).
-The package is public, so Unraid can pull it without logging in.
-It also publishes to Docker Hub as `<username>/comic-pile` once the repository has a `DOCKERHUB_USERNAME`
-Actions variable and a `DOCKERHUB_TOKEN` Actions secret (a Docker Hub access token with Read & Write).
-
-In the Unraid terminal, create the data folder and add the template:
+**With the template (every field filled in).** In the Unraid terminal:
 
 ```sh
-mkdir -p /mnt/user/appdata/comic-pile
-chown 99:100 /mnt/user/appdata/comic-pile
 wget -O /boot/config/plugins/dockerMan/templates-user/my-comic-pile.xml \
   https://raw.githubusercontent.com/iron-jay/comicpile/main/unraid/comic-pile.xml
 ```
 
-Then go to **Docker > Add Container**, pick **comic-pile** under the user templates, set the Comics path to
-your share, and apply. The container runs as Unraid's `nobody:users` (99:100), so that user needs read
-access to the comics and write access to the data folder.
+Then go to **Docker > Add Container**, pick **comic-pile** under the user templates, set the Comics path
+to your share, and apply.
 
-Without the template:
+**From a Docker Hub search in the Apps tab.** Unraid builds the form from the image, so it knows the port
+and the two folders but not where yours are. Fill these in before you apply:
 
-```sh
-docker run -d --name comic-pile --restart unless-stopped --user 99:100 -p 8080:8080 \
-  -e COMIC_PILE_TITLE=Comics \
-  -v /mnt/user/Comics:/comics:ro -v /mnt/user/appdata/comic-pile:/cache \
-  ghcr.io/iron-jay/comicpile:latest
-```
+| Container path | Host path |
+|---|---|
+| `/comics` | your comics share, such as `/mnt/user/Comics` |
+| `/cache` | `/mnt/user/appdata/comic-pile` |
+
+If `/cache` is left empty, reading progress is lost when the container is updated or edited.
+
+**If it doesn't start,** click the container's icon and choose **Logs**. The last line says why.
+
+### Publishing
+
+Every push to `main` publishes `ghcr.io/iron-jay/comicpile:latest`, and also `<username>/comic-pile` on
+Docker Hub when the repository has a `DOCKERHUB_USERNAME` Actions variable and a `DOCKERHUB_TOKEN`
+Actions secret (a Docker Hub access token with Read & Write).
 
 ### systemd (bare LXC)
 
