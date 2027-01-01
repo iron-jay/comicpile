@@ -6,15 +6,19 @@
   <Network>bridge</Network>
   <Shell>sh</Shell>
   <Privileged>false</Privileged>
-  <Overview>A comic reader that is just your folders. CBZ, CBR and PDF, no accounts, no metadata. Reading progress is stored in the data folder.</Overview>
+  <Support>https://github.com/iron-jay/comicpile/issues</Support>
+  <Project>https://github.com/iron-jay/comicpile</Project>
+  <ReadMe>https://raw.githubusercontent.com/iron-jay/comicpile/main/README.md</ReadMe>
+  <Overview>A comic reader that is just your folders. Point it at your comics share and every folder becomes a page and every CBZ, CBR or PDF a book. There are no accounts, no scanning and no metadata lookups, and your place in each book follows you between devices.</Overview>
   <Category>MediaServer:Books</Category>
   <WebUI>http://[IP]:[PORT:8080]/</WebUI>
-  <Project>https://github.com/iron-jay/comicpile</Project>
-  <Config Name="Web port" Target="8080" Default="8080" Mode="tcp" Description="Web interface" Type="Port" Display="always" Required="true">8080</Config>
-  <Config Name="Comics" Target="/comics" Default="/mnt/user/Comics" Mode="ro" Description="Your comics library (read-only)" Type="Path" Display="always" Required="true">/mnt/user/Comics</Config>
-  <Config Name="Data" Target="/cache" Default="/mnt/user/appdata/comic-pile" Mode="rw" Description="Reading progress and CBR page cache" Type="Path" Display="always" Required="true">/mnt/user/appdata/comic-pile</Config>
-  <Config Name="Site title" Target="COMIC_PILE_TITLE" Default="Comics" Description="Shown in the header and browser tab" Type="Variable" Display="always" Required="false">Comics</Config>
-  <Config Name="Cached CBRs" Target="COMIC_PILE_CACHE_BOOKS" Default="20" Description="How many extracted CBR books to keep on disk" Type="Variable" Display="advanced" Required="false">20</Config>
-  <Config Name="User ID" Target="PUID" Default="99" Description="User that reads your comics and owns the data folder (99 is Unraid's nobody)" Type="Variable" Display="advanced" Required="false">99</Config>
-  <Config Name="Group ID" Target="PGID" Default="100" Description="Group for the same (100 is Unraid's users)" Type="Variable" Display="advanced" Required="false">100</Config>
+  <Icon>https://raw.githubusercontent.com/iron-jay/comicpile/main/unraid/icon.png</Icon>
+  <ExtraSearchTerms>comics manga cbz cbr pdf reader</ExtraSearchTerms>
+  <Config Name="WebUI" Target="8080" Default="8080" Mode="tcp" Description="Http webUI. Change this if another app already uses the port." Type="Port" Display="always" Required="true" Mask="false"/>
+  <Config Name="Path: /comics" Target="/comics" Default="" Mode="ro" Description="Your comics go here. Choose the share or folder that holds them, e.g. /mnt/user/Comics. Comic Pile only reads from it." Type="Path" Display="always" Required="true" Mask="false"/>
+  <Config Name="Appdata" Target="/cache" Default="/mnt/user/appdata/comic-pile" Mode="rw" Description="Where reading progress and extracted CBR pages are kept." Type="Path" Display="always" Required="true" Mask="false"/>
+  <Config Name="Site title" Target="COMIC_PILE_TITLE" Default="Comic Pile" Mode="" Description="The name shown at the top of the site and in the browser tab." Type="Variable" Display="always" Required="false" Mask="false"/>
+  <Config Name="Cached CBRs" Target="COMIC_PILE_CACHE_BOOKS" Default="20" Mode="" Description="How many extracted CBR books to keep on disk." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="User ID that reads your comics and owns the appdata folder." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="Group ID for the same." Type="Variable" Display="advanced" Required="false" Mask="false"/>
 </Container>

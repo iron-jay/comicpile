@@ -1,0 +1,7 @@
+<CommunityApplications>
+  <Profile>
+    I make Comic Pile, a simple self-hosted comic reader that turns a folder of CBZ, CBR and PDF files into a website.
+  </Profile>
+  <Icon>https://raw.githubusercontent.com/iron-jay/comicpile/main/unraid/icon.png</Icon>
+  <WebPage>https://github.com/iron-jay/comicpile</WebPage>
+</CommunityApplications>

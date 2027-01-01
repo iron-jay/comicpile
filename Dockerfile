@@ -16,5 +16,6 @@ ENV PUID=99 PGID=100
 # Unraid's Apps tab reads the volumes and port to build its install form.
 VOLUME ["/comics", "/cache"]
 EXPOSE 8080
-LABEL net.unraid.docker.webui="http://[IP]:[PORT:8080]/"
+LABEL net.unraid.docker.webui="http://[IP]:[PORT:8080]/" \
+      net.unraid.docker.icon="https://raw.githubusercontent.com/iron-jay/comicpile/main/unraid/icon.png"
 ENTRYPOINT ["/comic-pile"]
