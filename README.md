@@ -42,8 +42,7 @@ docker run -d --name shelf -p 8080:8080 -v /mnt/comics:/comics:ro shelf
 ### Unraid
 
 Every push to `main` publishes `ghcr.io/iron-jay/comicshelf:latest` (see `.github/workflows/docker.yml`).
-GitHub makes a new package private, so after the first publish open the package's settings on GitHub
-and change its visibility to public, or run `docker login ghcr.io` on the Unraid box.
+The package is public, so Unraid can pull it without logging in.
 
 In the Unraid terminal, create the data folder and add the template:
 
