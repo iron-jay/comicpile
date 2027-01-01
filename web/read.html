@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{.Name}} · {{.Title}}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="reader" data-kind="{{.Kind}}" data-path="{{.Path}}" data-esc="{{.Esc}}" data-start="{{.Start}}">
+<header class="bar overlay top">
+  <a class="btn" href="{{.Up}}" title="Back (Esc)">←</a>
+  <span class="title">{{.Name}}</span>
+  <button class="btn" id="fit" title="Fit width / height (F)">↔</button>
+  <a class="btn" href="/file/{{.Esc}}" download title="Download">⤓</a>
+</header>
+
+<div id="stage" aria-live="polite"></div>
+
+<footer class="bar overlay bottom">
+  <button class="btn" id="prev" title="Previous (←)">‹</button>
+  <input id="seek" type="range" min="1" value="1" aria-label="Page">
+  <span id="count">–</span>
+  <button class="btn" id="next" title="Next (→)">›</button>
+</footer>
+<script type="module" src="/static/reader.js"></script>
+</body>
+</html>

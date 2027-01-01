@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Here}} · {{.Title}}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="browse">
+<header class="bar">
+  <nav class="crumbs">
+    {{range $i, $c := .Crumbs}}{{if $i}}<span class="sep">/</span>{{end}}<a href="{{$c.Path}}">{{$c.Name}}</a>{{end}}
+  </nav>
+</header>
+
+<main>
+  <h1>{{.Here}}</h1>
+  {{if .Empty}}<p class="empty">Nothing here yet.</p>{{end}}
+
+  {{if .Dirs}}
+  <section class="grid">
+    {{range .Dirs}}
+    <a class="card folder" href="/browse/{{esc .Path}}/">
+      <div class="cover">
+        {{if .Cover}}<img loading="lazy" src="/cover/{{esc .Cover}}?v={{.CoverV}}" alt="">{{else}}<span class="glyph">▤</span>{{end}}
+        <span class="tag">folder</span>
+      </div>
+      <div class="name">{{.Name}}</div>
+    </a>
+    {{end}}
+  </section>
+  {{end}}
+
+  {{if .Books}}
+  <section class="grid">
+    {{range .Books}}
+    <a class="card book{{if .Pct}} started{{end}}" href="/read/{{esc .Path}}" data-path="{{.Path}}" data-pct="{{.Pct}}">
+      <div class="cover">
+        {{if .Cover}}<img loading="lazy" src="/cover/{{esc .Cover}}?v={{.CoverV}}" alt="">
+        {{else}}<canvas class="pdfcover" data-src="/file/{{esc .Path}}"></canvas><span class="glyph">PDF</span>{{end}}
+        <span class="tag">{{.Kind}}</span>
+        <div class="progress"><i style="width: {{.Pct}}%"></i></div>
+      </div>
+      <div class="name">{{.Name}}</div>
+    </a>
+    {{end}}
+  </section>
+  {{end}}
+</main>
+<script type="module" src="/static/browse.js"></script>
+</body>
+</html>
