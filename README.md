@@ -150,3 +150,7 @@ time that browser visits.
 | `PUT /api/progress/<file>` | save progress: `{"page": n, "total": t}` (zero-based page) |
 | `PUT /api/read/<file or folder>` | mark as read or unread: `{"read": true}` |
 | `/pages/<file.cbz>` · `/page/<n>/<file.cbz>` · `/cover/<file.cbz>` | CBZ page count, page image, cover |
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). The bundled pdf.js is under the Apache License 2.0, in `web/static/pdfjs/LICENSE`.
