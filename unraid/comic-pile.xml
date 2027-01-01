@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>comic-pile</Name>
-  <Repository>ghcr.io/iron-jay/comicshelf:latest</Repository>
-  <Registry>https://github.com/iron-jay/comicshelf/pkgs/container/comicshelf</Registry>
+  <Repository>ghcr.io/iron-jay/comicpile:latest</Repository>
+  <Registry>https://github.com/iron-jay/comicpile/pkgs/container/comicpile</Registry>
   <Network>bridge</Network>
   <Shell>sh</Shell>
   <Privileged>false</Privileged>
