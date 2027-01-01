@@ -15,7 +15,7 @@
 
 <main>
   <h1>{{.Here}}</h1>
-  {{if .Empty}}<p class="empty">Nothing here yet.{{if .Root}} Add comics to your library folder and refresh. In Docker, that is the folder you mapped to /comics.{{end}}</p>{{end}}
+  {{if .Empty}}<p class="empty">Nothing here yet.{{if and .Root .Notice}} {{.Notice}}{{else if .Root}} Add comics to your library folder and refresh. In Docker, that is the folder you mapped to /comics.{{end}}</p>{{end}}
 
   {{if .Dirs}}
   <section class="grid">

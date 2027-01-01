@@ -78,6 +78,9 @@ and the two folders but not where yours are. Fill these in before you apply:
 | `/comics` | your comics share, such as `/mnt/user/Comics` |
 | `/cache` | `/mnt/user/appdata/comic-pile` |
 
+Your Unraid paths only go in those two host path fields. If the form has a `COMIC_PILE_DIR` variable (older
+versions of the image showed one), leave it as `/comics` or remove it. The app can't see `/mnt/user/...` directly.
+
 If `/cache` is left empty, reading progress is lost when the container is updated or edited.
 
 **If it doesn't start,** click the container's icon and choose **Logs**. The last line says why.
