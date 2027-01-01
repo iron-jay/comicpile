@@ -116,6 +116,13 @@ async function pdfSource() {
   };
 }
 
+// ---------- end of book ----------
+// Going forward from the last page offers the next issue. The dialog is only on
+// the page when there is one. Esc, ← or a click outside returns to the last page.
+const finished = document.getElementById('finished');
+finished?.addEventListener('click', (e) => { if (e.target === finished) finished.close(); });
+document.getElementById('finished-back')?.addEventListener('click', (e) => { e.preventDefault(); leave(); });
+
 // ---------- navigation ----------
 async function go(n) {
   if (!total) return;
@@ -129,7 +136,8 @@ async function go(n) {
 }
 
 function step(d) {
-  if (d > 0 && current >= total - 1) return; // end of book: stay put
+  if (!total) return;
+  if (d > 0 && current >= total - 1) { finished?.showModal(); return; } // end of book
   if (d < 0 && current <= 0) return;
   body.classList.add('chrome-off'); // get out of the way once reading starts
   go(current + d);
@@ -170,6 +178,10 @@ seek.addEventListener('change', () => go(seek.value - 1));
 seek.addEventListener('input', () => { countEl.textContent = `${seek.value} / ${total}`; });
 
 document.addEventListener('keydown', (e) => {
+  if (finished?.open) { // the browser handles Esc, Tab and Enter
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); finished.close(); }
+    return;
+  }
   if (e.target === seek) return;
   switch (e.key) {
     case 'ArrowRight': case 'PageDown': case 'd': step(1); break;

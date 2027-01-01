@@ -24,6 +24,18 @@
   <span id="count">–</span>
   <button class="btn" id="next" title="Next (→)">›</button>
 </footer>
+
+{{with .Next}}
+<dialog id="finished" aria-labelledby="finished-title">
+  <div class="finished">
+    {{if .Cover}}<img loading="lazy" src="/cover/{{esc .Cover}}?v={{.CoverV}}" alt="">{{end}}
+    <p class="label" id="finished-title">Up next</p>
+    <p class="next-name">{{.Name}}</p>
+    <a class="btn primary" href="/read/{{esc .Path}}" autofocus>Start next issue</a>
+    <a class="btn" id="finished-back" href="{{$.Up}}">Back to all issues</a>
+  </div>
+</dialog>
+{{end}}
 <script type="module" src="/static/reader.js"></script>
 </body>
 </html>

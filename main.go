@@ -419,6 +419,7 @@ func handleRead(w http.ResponseWriter, r *http.Request) {
 		"Path":  p,
 		"Esc":   escPath(p),
 		"Up":    parent(p),
+		"Next":  nextBook(p),
 	})
 }
 
