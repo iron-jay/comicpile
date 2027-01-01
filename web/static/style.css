@@ -59,6 +59,7 @@ h1 { font-size: 22px; font-weight: 650; margin: 18px 0 14px; letter-spacing: -.0
 .progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(0,0,0,.5); display: none; }
 .progress i { display: block; height: 100%; width: 0; background: var(--accent); }
 .card.started .progress { display: block; }
+.folder .progress { border-radius: 0 0 var(--radius) var(--radius); overflow: hidden; } /* its cover doesn't clip */
 
 /* A 40px touch target with a smaller dark disc drawn inside it. */
 .more { position: absolute; top: 0; right: 0; z-index: 1; width: 40px; height: 40px; padding: 0;

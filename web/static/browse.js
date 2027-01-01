@@ -7,7 +7,24 @@ for (const img of document.querySelectorAll('.cover img')) {
   if (img.complete && img.naturalWidth === 0) fail(); else img.addEventListener('error', fail);
 }
 
-// Progress bars come from the server. Older versions kept progress in this
+function setProgress(card, pct) {
+  card.dataset.pct = pct;
+  card.classList.toggle('started', pct > 0);
+  card.querySelector('.progress i').style.width = pct + '%';
+}
+
+// Folder bars arrive after the page, since working them out means listing every subfolder.
+const folders = document.querySelectorAll('.card.folder');
+if (folders.length) {
+  fetch(location.pathname.replace(/^\/browse\//, '/api/folders/')).then((r) => (r.ok ? r.json() : {})).then((pcts) => {
+    for (const card of folders) {
+      // Skip a folder that was marked as read while this was loading.
+      if (!card.dataset.pct) setProgress(card, pcts[card.dataset.path] ?? 0);
+    }
+  }).catch(() => {});
+}
+
+// Progress bars on issues come from the server. Older versions kept progress in this
 // browser only; copy any of that up once, for books the server doesn't know yet.
 for (const card of document.querySelectorAll('.card.book[data-pct="0"]')) {
   const key = 'shelf:progress:' + card.dataset.path;
@@ -77,11 +94,10 @@ async function mark(card, read) {
     if (!r.ok) throw new Error(r.status);
     const { count } = await r.json();
     if (isBook) {
-      card.dataset.pct = read ? '100' : '0';
-      card.classList.toggle('started', read);
-      card.querySelector('.progress i').style.width = card.dataset.pct + '%';
+      setProgress(card, read ? 100 : 0);
       toast(read ? 'Marked as read' : 'Marked as unread');
     } else {
+      if (count) setProgress(card, 100);
       toast(count ? `Marked ${count} ${count === 1 ? 'issue' : 'issues'} as read` : 'No issues in this folder');
     }
   } catch {

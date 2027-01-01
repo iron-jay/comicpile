@@ -11,6 +11,7 @@ import (
 	"mime"
 	"net/http"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -197,4 +198,64 @@ func booksUnder(dir string) ([]string, error) {
 		return nil
 	})
 	return out, err
+}
+
+// GET /api/folders/<folder>  {"<subfolder path>": percent, ...}
+// How far through each folder directly inside this one is. The page asks for this after
+// it has loaded, because listing a big library on slow disks can take a while.
+func handleFolderProgress(w http.ResponseWriter, r *http.Request) {
+	p := clean(r.PathValue("p"))
+	ents, err := fs.ReadDir(root.FS(), p)
+	if err != nil {
+		notFound(w, err)
+		return
+	}
+	out := map[string]int{}
+	for _, e := range ents {
+		if !e.IsDir() || strings.HasPrefix(e.Name(), ".") {
+			continue
+		}
+		dir := path.Join(p, e.Name())
+		books, err := cachedBooksUnder(dir)
+		if err != nil {
+			log.Printf("folder progress: %v", err)
+			continue // no bar for this one, rather than a wrong one
+		}
+		out[dir] = folderPercent(books)
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	json.NewEncoder(w).Encode(out)
+}
+
+// folderPercent averages the books, each counting equally. It is 0 only when nothing
+// has been started and 100 only when everything has been read.
+func folderPercent(books []string) int {
+	sum := 0
+	for _, b := range books {
+		sum += percent(b)
+	}
+	if sum == 0 {
+		return 0
+	}
+	return max(1, sum/len(books))
+}
+
+type booksHit struct {
+	books []string
+	at    time.Time
+}
+
+var booksCache sync.Map // dir -> booksHit
+
+// cachedBooksUnder remembers the file list as long as folder covers are. Progress is never cached.
+func cachedBooksUnder(dir string) ([]string, error) {
+	if v, ok := booksCache.Load(dir); ok && time.Since(v.(booksHit).at) < coverTTL {
+		return v.(booksHit).books, nil
+	}
+	books, err := booksUnder(dir)
+	if err == nil {
+		booksCache.Store(dir, booksHit{books: books, at: time.Now()})
+	}
+	return books, err
 }

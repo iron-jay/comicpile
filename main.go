@@ -96,6 +96,7 @@ func main() {
 	mux.HandleFunc("GET /file/{p...}", handleFile)
 	mux.HandleFunc("PUT /api/progress/{p...}", handleProgressPut)
 	mux.HandleFunc("PUT /api/read/{p...}", handleReadPut)
+	mux.HandleFunc("GET /api/folders/{p...}", handleFolderProgress)
 	static, _ := fs.Sub(webFS, "web/static")
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServerFS(static)))
 
