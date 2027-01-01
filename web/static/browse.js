@@ -27,6 +27,88 @@ for (const card of document.querySelectorAll('.card.book[data-pct="0"]')) {
   }).catch(() => {});
 }
 
+// ---------- three-dot menu ----------
+const menu = document.getElementById('menu');
+const menuItem = menu.firstElementChild;
+const toastEl = document.getElementById('toast');
+let menuFor = null; // the three-dot button whose menu is open
+
+const isRead = (card) => card.dataset.pct === '100';
+
+function openMenu(btn) {
+  closeMenu();
+  menuFor = btn;
+  btn.setAttribute('aria-expanded', 'true');
+  const card = btn.previousElementSibling;
+  menuItem.textContent = card.matches('.book') && isRead(card) ? 'Mark as unread' : 'Mark as read';
+  menu.hidden = false;
+  // Under the button, or above it when there's no room, and never off the side of a phone.
+  const b = btn.getBoundingClientRect();
+  const below = b.bottom + menu.offsetHeight + 8 <= window.innerHeight;
+  menu.style.left = window.scrollX + Math.max(8, b.right - menu.offsetWidth) + 'px';
+  menu.style.top = window.scrollY + (below ? b.bottom : b.top - menu.offsetHeight) + 'px';
+  menuItem.focus({ preventScroll: true });
+}
+
+function closeMenu() {
+  if (!menuFor) return;
+  menuFor.setAttribute('aria-expanded', 'false');
+  menuFor = null;
+  menu.hidden = true;
+}
+
+let toastTimer;
+function toast(text) {
+  toastEl.textContent = text;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3000);
+}
+
+async function mark(card, read) {
+  const isBook = card.matches('.book');
+  const esc = card.getAttribute('href').replace(/^\/(read|browse)\//, '');
+  try {
+    const r = await fetch('/api/read/' + esc, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ read }),
+    });
+    if (!r.ok) throw new Error(r.status);
+    const { count } = await r.json();
+    if (isBook) {
+      card.dataset.pct = read ? '100' : '0';
+      card.classList.toggle('started', read);
+      card.querySelector('.progress i').style.width = card.dataset.pct + '%';
+      toast(read ? 'Marked as read' : 'Marked as unread');
+    } else {
+      toast(count ? `Marked ${count} ${count === 1 ? 'issue' : 'issues'} as read` : 'No issues in this folder');
+    }
+  } catch {
+    toast("Couldn't save that. Try again.");
+  }
+}
+
+for (const btn of document.querySelectorAll('.more')) {
+  btn.addEventListener('click', () => { if (menuFor === btn) closeMenu(); else openMenu(btn); });
+}
+menuItem.addEventListener('click', () => {
+  const btn = menuFor, card = btn.previousElementSibling;
+  const read = !(card.matches('.book') && isRead(card));
+  closeMenu();
+  btn.focus({ preventScroll: true });
+  mark(card, read);
+});
+document.addEventListener('pointerdown', (e) => {
+  if (menuFor && !menu.contains(e.target) && !menuFor.contains(e.target)) closeMenu();
+});
+document.addEventListener('keydown', (e) => {
+  if (!menuFor || (e.key !== 'Escape' && e.key !== 'Tab')) return;
+  menuFor.focus({ preventScroll: true });
+  closeMenu();
+});
+window.addEventListener('resize', closeMenu);
+
 const pdfCovers = document.querySelectorAll('canvas.pdfcover');
 if (pdfCovers.length) {
   let pdfjs;

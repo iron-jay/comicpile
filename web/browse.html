@@ -22,6 +22,7 @@
   {{if .Dirs}}
   <section class="grid">
     {{range .Dirs}}
+    <div class="item">
     <a class="card folder" href="/browse/{{esc .Path}}/">
       <div class="cover">
         {{if .Cover}}<img loading="lazy" src="/cover/{{esc .Cover}}?v={{.CoverV}}" alt="">{{else}}<span class="glyph">▤</span>{{end}}
@@ -29,6 +30,8 @@
       </div>
       <div class="name">{{.Name}}</div>
     </a>
+    <button class="more" type="button" aria-label="Options for {{.Name}}" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+    </div>
     {{end}}
   </section>
   {{end}}
@@ -36,6 +39,7 @@
   {{if .Books}}
   <section class="grid">
     {{range .Books}}
+    <div class="item">
     <a class="card book{{if .Pct}} started{{end}}" href="/read/{{esc .Path}}" data-path="{{.Path}}" data-pct="{{.Pct}}">
       <div class="cover">
         {{if .Cover}}<img loading="lazy" src="/cover/{{esc .Cover}}?v={{.CoverV}}" alt="">
@@ -45,10 +49,14 @@
       </div>
       <div class="name">{{.Name}}</div>
     </a>
+    <button class="more" type="button" aria-label="Options for {{.Name}}" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+    </div>
     {{end}}
   </section>
   {{end}}
 </main>
+<div id="menu" role="menu" hidden><button type="button" role="menuitem"></button></div>
+<div id="toast" role="status"></div>
 <script type="module" src="/static/browse.js"></script>
 </body>
 </html>

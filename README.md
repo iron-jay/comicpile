@@ -11,6 +11,8 @@ every folder is a page, every `.cbz` / `.cbr` / `.pdf` is a book. Nothing else.
   The toolbars hide while you read; tap near the top or bottom edge (or point there with a mouse) to bring them back.
 - Reading progress is saved on the server, so it follows you between devices. Covers show how far through you are.
   There are no accounts, so everyone using the site shares one position per book.
+- The three-dot menu on a cover marks an issue as read or unread. On a folder, it marks everything inside as read,
+  subfolders included.
 - New and changed comics show up on refresh; there's nothing to rescan (folder covers catch up within a minute)
 - One static binary, about 10 MB, with the UI embedded and no system `unrar` needed
 
@@ -145,4 +147,5 @@ time that browser visits.
 | `/read/<file>` | reader |
 | `/file/<file>` | raw file (download; supports range requests) |
 | `PUT /api/progress/<file>` | save progress: `{"page": n, "total": t}` (zero-based page) |
+| `PUT /api/read/<file or folder>` | mark as read or unread: `{"read": true}` |
 | `/pages/<file.cbz>` · `/page/<n>/<file.cbz>` · `/cover/<file.cbz>` | CBZ page count, page image, cover |
