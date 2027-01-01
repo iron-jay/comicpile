@@ -46,6 +46,19 @@ func TestMarkRead(t *testing.T) {
 		}
 	}
 
+	mux.HandleFunc("GET /api/folders/{p...}", handleFolderProgress)
+	folders := func(url, want string) {
+		t.Helper()
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, httptest.NewRequest("GET", url, nil))
+		if got := strings.TrimSpace(w.Body.String()); got != want {
+			t.Errorf("GET %s = %s, want %s", url, got, want)
+		}
+	}
+
+	folders("/api/folders/", `{"A":0,"B":0}`)
+	put("/api/progress/A/1.cbz", `{"page":0,"total":100}`, 204)
+	folders("/api/folders/", `{"A":1,"B":0}`) // started, so never rounds down to nothing
 	put("/api/progress/A/1.cbz", `{"page":1,"total":10}`, 204)
 	if got := put("/api/read/A/", `{"read":true}`, 200); got != `{"count":2}` {
 		t.Errorf("folder: %s", got)
@@ -59,6 +72,10 @@ func TestMarkRead(t *testing.T) {
 	pct("A/Sub #2/2.pdf", 0)
 	put("/api/progress/A/1.cbz", `{"page":0,"total":10}`, 204) // reading it again
 	pct("A/1.cbz", 10)
+	folders("/api/folders/", `{"A":5,"B":0}`)
+	put("/api/read/A", `{"read":true}`, 200)
+	folders("/api/folders/", `{"A":100,"B":0}`)
+	folders("/api/folders/A/", `{"A/Sub #2":100}`)
 
 	put("/api/read/A/notes.txt", `{"read":true}`, 400)
 	put("/api/read/A", `{}`, 400)

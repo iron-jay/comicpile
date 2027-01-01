@@ -10,7 +10,8 @@ every folder is a page, every `.cbz` / `.cbr` / `.pdf` is a book. Nothing else.
 - Reader: tap or click left/right thirds, swipe, arrow keys, fit-height/fit-width (`F`), page slider.
   The toolbars hide while you read; tap near the top or bottom edge (or point there with a mouse) to bring them back.
 - Going past the last page offers the next issue in the folder, or the way back to the list
-- Reading progress is saved on the server, so it follows you between devices. Covers show how far through you are.
+- Reading progress is saved on the server, so it follows you between devices. Covers show how far through you are,
+  and folder covers show it for everything inside, subfolders included.
   There are no accounts, so everyone using the site shares one position per book.
 - The three-dot menu on a cover marks an issue as read or unread. On a folder, it marks everything inside as read,
   subfolders included.
@@ -149,6 +150,7 @@ time that browser visits.
 | `/file/<file>` | raw file (download; supports range requests) |
 | `PUT /api/progress/<file>` | save progress: `{"page": n, "total": t}` (zero-based page) |
 | `PUT /api/read/<file or folder>` | mark as read or unread: `{"read": true}` |
+| `GET /api/folders/<folder>` | progress of each folder inside it, as a percentage |
 | `/pages/<file.cbz>` · `/page/<n>/<file.cbz>` · `/cover/<file.cbz>` | CBZ page count, page image, cover |
 
 ## Licence

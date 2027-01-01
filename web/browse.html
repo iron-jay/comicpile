@@ -23,10 +23,11 @@
   <section class="grid">
     {{range .Dirs}}
     <div class="item">
-    <a class="card folder" href="/browse/{{esc .Path}}/">
+    <a class="card folder" href="/browse/{{esc .Path}}/" data-path="{{.Path}}">
       <div class="cover">
         {{if .Cover}}<img loading="lazy" src="/cover/{{esc .Cover}}?v={{.CoverV}}" alt="">{{else}}<span class="glyph">▤</span>{{end}}
         <span class="tag">folder</span>
+        <div class="progress"><i></i></div>
       </div>
       <div class="name">{{.Name}}</div>
     </a>
